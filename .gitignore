@@ -28,3 +28,9 @@ __pycache__/
 *.log
 /analysis/ghidra/test.commands
 /analysis/ghidra/test-output.txt
+
+# Emulator build output and local controller state
+/emulator/build/
+/emulator/ekoemu
+/emulator/state*/
+ekoemu-*.png

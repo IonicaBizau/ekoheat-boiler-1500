@@ -19,9 +19,20 @@ The original Ekoheat 1500 controller runs DTX9003 firmware. The requested change
 
 The last observation is consistent with the intended clock change taking effect, but it does not prove that the v2.42 image as a whole installed. A previously attempted clock-only image, a different UI version path, or another controller state could also explain the mismatch. The available files include the application payload, not the controller's updater or a read-back of its flash. No license algorithm, rollback mechanism, or acceptance rule has been established.
 
+## Emulator results (16 November 2026)
+
+The [emulator](../emulator/README.md) runs the application images on a Mac with simulated display, touch, settings flash and clock hardware. It settles two points that the controller observations could not:
+
+- **The clock patch works.** Left idle for five emulated minutes, original 1.73 dimmed to the large idle clock; the clock-only 1.73 kept the main screen. The patched instruction sets the backlight brightness target (RAM `0x2336` in 1.73, `0x228a` in 1.72) to 100 instead of 0; the GUI only switches to the clock once the backlight has faded fully dark, so the clock never starts.
+- **v2.42 never ran.** v2.42 replaced the `v%d.%02d  %s` format string that the Info screen prints. Info still reading 1.73 after the v2.42 attempts means the v2.42 application was not executing. Whatever made the clock seem to disappear, it was not v2.42's code.
+
+The remaining problem is installation: the USB updater and the `license.key` check live outside these files and cannot be emulated. The 2-byte license is not a common CRC-16 or simple checksum of the image.
+
+To make the next attempt conclusive, the **marked** clock-only images replace the Info build date with `no-clock`. In the emulator, the marked 1.73 image shows `v1.73  no-clock` on Info and keeps the main screen when idle. On the boiler, `no-clock` on Info proves the patched image is running; the original date proves it is not.
+
 ## Current file set
 
-Only four firmware variants remain in the working tree:
+Six firmware variants remain in the working tree:
 
 | Variant | Firmware SHA-256 | License SHA-256 |
 | --- | --- | --- |
@@ -29,9 +40,11 @@ Only four firmware variants remain in the working tree:
 | [1.72, no clock](../update-v1.72-no-clock/) | 25bd8691cfc0150dd1f20fb035154a5dcaa8fc666d08cb76633173584137fd02 | fafba0527c3953c4b6e0e5b5739ba83612f8053bcdc9466730193cd1d590b408 |
 | [Original 1.73](../DTX9003%20v1.73/) | e57bb9517c66e8f37ecb864daca5735bc14e3ef6a2614c94a962dc62809f2e3a | 8075e4bc145fadd645f7edfe2ec00c0b644b5a6edef3349531d5ff4cc155c3b5 |
 | [1.73, no clock](../update-v1.73-no-clock/) | dec5a6496a4688258a0566d9b33cdf61f9497d18912310e097b71bf91972503e | 8075e4bc145fadd645f7edfe2ec00c0b644b5a6edef3349531d5ff4cc155c3b5 |
+| [1.72, no clock, marked](../update-v1.72-no-clock-marked/) | d0b2817cfd0936340c248cabd47c58d7b0e4a52d8e96c362e4351fb60cf45ba0 | fafba0527c3953c4b6e0e5b5739ba83612f8053bcdc9466730193cd1d590b408 |
+| [1.73, no clock, marked](../update-v1.73-no-clock-marked/) | d3ef5e237884cfafbb18bd688816b0fcf8d6e8268151adc845e6306e8c574989 | 8075e4bc145fadd645f7edfe2ec00c0b644b5a6edef3349531d5ff4cc155c3b5 |
 
 The former v2.42 package had firmware SHA-256 816adffec4f7427acdbc96a06916aac5d324ebbd8e08030205d21b79f4383185. It and the older combined motor/startup patches were removed to keep the active set clear. Git commit 66346a7 contains their previous files and analysis if a historical comparison is needed.
 
 ## Next evidence
 
-With the USB removed, leave the same screen untouched longer than the previously observed four-minute idle interval, then repeat after a normal restart. Record the exact Info text and whether the clock appears on each check. Verify the boiler model is Ekoheat 1500 and compare calibration and settings with the pre-update record. To identify exact installed bytes, a qualified technician would need a read-only flash dump or a documented controller diagnostic; the chip's security bit may prevent a non-destructive dump. Do not clear that bit with a chip erase.
+With the USB removed, leave the same screen untouched longer than the previously observed four-minute idle interval, then repeat after a normal restart. Record the exact Info text and whether the clock appears on each check. Using a marked image makes the Info text itself the proof of installation. Verify the boiler model is Ekoheat 1500 and compare calibration and settings with the pre-update record. To identify exact installed bytes, a qualified technician would need a read-only flash dump or a documented controller diagnostic; the chip's security bit may prevent a non-destructive dump. Do not clear that bit with a chip erase.
