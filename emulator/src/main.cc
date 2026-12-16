@@ -27,6 +27,8 @@ struct Options {
   bool headless = false, verbose = false, trace = false, profile = false;
   int scale = 3;
   std::vector<std::pair<double, std::pair<int, int>>> taps;  // headless scripted touches
+  struct AdcChange { double t; int ch, v; };
+  std::vector<AdcChange> adcChanges;                         // scripted sensor changes, sorted by time
 };
 
 void usage() {
@@ -41,6 +43,7 @@ void usage() {
           "  --screenshot FILE   save a PNG of the panel when stopping\n"
           "  --tap T,X,Y         headless: touch (X,Y) at emulated second T (repeatable)\n"
           "  --adc CH=VALUE      raw 10-bit ADC reading for a channel\n"
+          "  --adc-at T,CH=VALUE change an ADC reading at emulated second T (repeatable)\n"
           "  --verbose / --trace diagnostics\n"
           "keys: F fast-forward x20, S screenshot, Q quit\n");
 }
@@ -120,8 +123,14 @@ bool parse(int argc, char **argv, Options &o, Bus &bus) {
       int ch, v;
       if (sscanf(next().c_str(), "%d=%d", &ch, &v) != 2 || ch < 0 || ch > 7) throw std::runtime_error("--adc CH=VALUE");
       bus.adc[ch] = v;
+    } else if (a == "--adc-at") {
+      double t; int ch, v;
+      if (sscanf(next().c_str(), "%lf,%d=%d", &t, &ch, &v) != 3 || ch < 0 || ch > 7) throw std::runtime_error("--adc-at T,CH=VALUE");
+      o.adcChanges.push_back({t, ch, v});
     } else { usage(); return false; }
   }
+  std::stable_sort(o.adcChanges.begin(), o.adcChanges.end(),
+                   [](const Options::AdcChange &x, const Options::AdcChange &y) { return x.t < y.t; });
   return true;
 }
 
@@ -150,17 +159,35 @@ int main(int argc, char **argv) {
 
   const uint64_t hz = kPbaHz;
   uint64_t stopAt = o.runSeconds > 0 ? (uint64_t)(o.runSeconds * hz) : UINT64_MAX;
-  size_t nextTap = 0;
+  size_t nextTap = 0, nextAdc = 0;
   bool tapDown = false;
   uint64_t tapRelease = 0;
 
   std::map<uint32_t, uint64_t> prof;
+  uint32_t breakPc = 0;
+  if (const char *b = getenv("EKOEMU_BREAK")) breakPc = (uint32_t)strtoul(b, nullptr, 0);
+  auto logBreak = [&]() {
+    std::string str;
+    uint32_t p = cpu.reg(12);
+    if (p < 0x10000 || (p >= 0x80000000u && p < 0x80080000u))
+      for (int i = 0; i < 40; i++) { uint8_t c = (uint8_t)bus.read(p + i, 1); if (!c) break; { char hx[8]; if (c >= 32 && c < 127) str += (char)c; else { snprintf(hx, sizeof hx, "\\x%02x", c); str += hx; } } }
+    fprintf(stderr, "break %08x t=%.2fs lr=%08x r12=%08x r11=%08x r10=%08x r9=%08x r8=%08x font=%08x \"%s\"\n", cpu.pc, (double)cpu.cycles / kPbaHz,
+            cpu.reg(14), cpu.reg(12), cpu.reg(11), cpu.reg(10), cpu.reg(9), cpu.reg(8), (unsigned)bus.read(0x28dc, 4), str.c_str());
+  };
   auto runUntil = [&](uint64_t target) {
     uint64_t lastTick = cpu.cycles;
     while (cpu.cycles < target && !cpu.halted) {
       if (o.profile) prof[cpu.pc]++;
+      if (breakPc && cpu.pc == breakPc) logBreak();
       cpu.step();
-      if (cpu.cycles - lastTick >= 2000) { bus.tick(cpu.cycles); lastTick = cpu.cycles; }
+      if (cpu.cycles - lastTick >= 2000) {
+        bus.tick(cpu.cycles);
+        lastTick = cpu.cycles;
+        while (nextAdc < o.adcChanges.size() && o.adcChanges[nextAdc].t * hz <= cpu.cycles) {
+          bus.adc[o.adcChanges[nextAdc].ch] = o.adcChanges[nextAdc].v;
+          nextAdc++;
+        }
+      }
     }
     bus.tick(cpu.cycles);
   };

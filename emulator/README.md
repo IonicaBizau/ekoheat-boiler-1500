@@ -33,7 +33,7 @@ Headless runs are handy for tests:
     emulator/ekoemu --headless --run-seconds 300 --screenshot idle.png
     emulator/ekoemu --headless --run-seconds 12 --tap 8,290,197 --screenshot info.png
 
-`--tap T,X,Y` touches screen point (X,Y) at emulated second T. `--adc CH=VALUE` sets a raw 10-bit sensor reading.
+`--tap T,X,Y` touches screen point (X,Y) at emulated second T. `--adc CH=VALUE` sets a raw 10-bit sensor reading, and `--adc-at T,CH=VALUE` changes one at emulated second T. Channel 2 is the boiler temperature (512 shows 25.0 °C; lower values are hotter).
 
 ## What is emulated
 
@@ -60,4 +60,4 @@ The decompiled C in `analysis/` was produced with the unfixed spec, so treat cod
 
 ## Debugging
 
-`--verbose` reports peripheral accesses and once-per-second status. `--profile` prints the hottest instruction addresses. `EKOEMU_SPILOG=1` logs SPI traffic, and `EKOEMU_WATCH=0xADDR` logs writes to an address. When the CPU halts, the last 80 instructions are dumped.
+`--verbose` reports peripheral accesses and once-per-second status. `--profile` prints the hottest instruction addresses. `EKOEMU_SPILOG=1` logs SPI traffic, and `EKOEMU_WATCH=0xADDR` logs writes to an address. `EKOEMU_BREAK=0xADDR` logs registers each time that instruction runs, plus the string R12 points to (for example `0x80055CF8`, the 1.72 text renderer). When the CPU halts, the last 80 instructions are dumped.

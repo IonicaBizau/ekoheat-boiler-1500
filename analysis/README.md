@@ -13,7 +13,7 @@ The generators require exact source hashes, replace one two-byte idle instructio
 
 Original images use a 25-byte wrapper. The payload begins at virtual address 0x80008000, so a file offset maps to a virtual address by adding 0x80007FE7. The big-endian payload CRC32 at file offset 0x15 covers bytes from offset 0x19 through EOF. The application images do not include the controller's lower flash region or updater.
 
-`python3 analysis/tools/patch_no_clock_marked.py` builds the marked variants described in [patched/README.md](patched/README.md). The [emulator](../emulator/README.md) runs any of these images.
+`python3 analysis/tools/patch_no_clock_marked.py` builds the marked variants and `python3 analysis/tools/patch_big_temp.py` the larger-temperature variants, both described in [patched/README.md](patched/README.md). The [emulator](../emulator/README.md) runs any of these images.
 
 The decompiled C files were produced with Ghidra's upstream AVR32 spec, which mis-models `BFINS`, one-operand `CPC` and `ADC` flags (fixed in `emulator/spec/`). Treat decompiled code involving those instructions with care.
 

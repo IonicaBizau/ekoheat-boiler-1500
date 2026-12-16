@@ -14,8 +14,10 @@ Choose **one** pair and put its two files at the USB root:
 | 1.73, no automatic clock | [update-v1.73-no-clock](../update-v1.73-no-clock/) |
 | 1.72, no clock, Info shows `v1.72  no-clock` | [update-v1.72-no-clock-marked](../update-v1.72-no-clock-marked/) |
 | 1.73, no clock, Info shows `v1.73  no-clock` | [update-v1.73-no-clock-marked](../update-v1.73-no-clock-marked/) |
+| 1.72, no clock, larger temperature, Info shows `v1.72  nc big-temp` | [update-v1.72-no-clock-big-temp](../update-v1.72-no-clock-big-temp/) |
+| 1.73, no clock, larger temperature, Info shows `v1.73  nc big-temp` | [update-v1.73-no-clock-big-temp](../update-v1.73-no-clock-big-temp/) |
 
-For a clock-only update, prefer the **marked** pair: Info then shows whether the patched image is actually running.
+For a clock-only update, prefer the **marked** pair: Info then shows whether the patched image is actually running. The **big-temp** pairs are marked the same way.
 
 Copy the files themselves, not their containing folder. On macOS, use a cleanly ejected drive and inspect the root for AppleDouble files whose names begin with **._**. Such files were found on one attempted update drive; whether they affect this controller is unknown. A fresh or cleared spare drive is a useful comparison. The manual does not specify a filesystem format or partition scheme.
 

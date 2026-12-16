@@ -3,7 +3,7 @@
 # 🔥 Ekoheat 1500
 
 ![Firmware 1.72 and 1.73](https://img.shields.io/badge/firmware-1.72%20%7C%201.73-f3a34a)
-![Six active variants](https://img.shields.io/badge/active%20variants-6-57b894)
+![Eight active variants](https://img.shields.io/badge/active%20variants-8-57b894)
 ![Emulator](https://img.shields.io/badge/emulator-macOS-8a6bd1)
 ![Static verification](https://img.shields.io/badge/verification-static%20bytes-6b8eaa)
 
@@ -30,17 +30,17 @@ Firmware research, controller notes, and a small display change for the Ekoheat 
 
 For the firmware **1.72 → 1.73 step-up**, including where the clock-only image fits, see the [step-up path](docs/updating-firmware.md#stepping-up-from-172-to-173).
 
-## 🧩 Six firmware variants
+## 🧩 Eight firmware variants
 
 Each folder contains an image named **DTX9003.uc3** and its matching **license.key**. Choose one pair at a time for a USB update.
 
-| Source release | Original 📦 | Clock-only 🌿 | Clock-only + Info marker 🏷️ |
-| --- | --- | --- | --- |
-| **1.72** | [Original 1.72](DTX9003%20v1.72/) | [1.72, no clock](update-v1.72-no-clock/) | [1.72, no clock, marked](update-v1.72-no-clock-marked/) |
-| **1.73** | [Original 1.73](DTX9003%20v1.73/) | [1.73, no clock](update-v1.73-no-clock/) | [1.73, no clock, marked](update-v1.73-no-clock-marked/) |
-| Info shows | `v1.7x  <build date>` | `v1.7x  <build date>` (same as original) | **`v1.7x  no-clock`** |
+| Source release | Original 📦 | Clock-only 🌿 | Clock-only + Info marker 🏷️ | Clock-only + big temperature 🌡️ |
+| --- | --- | --- | --- | --- |
+| **1.72** | [Original 1.72](DTX9003%20v1.72/) | [1.72, no clock](update-v1.72-no-clock/) | [1.72, no clock, marked](update-v1.72-no-clock-marked/) | [1.72, no clock, big temp](update-v1.72-no-clock-big-temp/) |
+| **1.73** | [Original 1.73](DTX9003%20v1.73/) | [1.73, no clock](update-v1.73-no-clock/) | [1.73, no clock, marked](update-v1.73-no-clock-marked/) | [1.73, no clock, big temp](update-v1.73-no-clock-big-temp/) |
+| Info shows | `v1.7x  <build date>` | `v1.7x  <build date>` (same as original) | **`v1.7x  no-clock`** | **`v1.7x  nc big-temp`** |
 
-The clock-only images change one idle-expiry instruction and the required payload CRC32. The **marked** images make the same change and also replace the build-date text shown on Info with `no-clock`, so Info tells you which image is running. Version numbers, motor, startup, and license bytes stay matched to their original release. See the [clock-only notes](analysis/patched/README.md) for exact hashes and offsets.
+The clock-only images change one idle-expiry instruction and the required payload CRC32. The **marked** images make the same change and also replace the build-date text shown on Info with `no-clock`, so Info tells you which image is running. The **big-temp** images are the marked change plus a larger boiler-temperature readout on the main screen (17 px font instead of 11 px), with Info reading `nc big-temp`. Version numbers, motor, startup, and license bytes stay matched to their original release. See the [clock-only notes](analysis/patched/README.md) for exact hashes and offsets.
 
 > [!TIP]
 > For a real update, prefer a **marked** pair: if Info afterwards shows `no-clock`, the patched image is installed; if it still shows the original date, the update did not take. With the unmarked pairs, Info looks identical to the original.
@@ -80,6 +80,7 @@ From the repository root, Python 3 runs the current build and verification tools
     python3 analysis/tools/patch_v173_no_clock.py
     python3 analysis/tools/verify_v173_no_clock.py
     python3 analysis/tools/patch_no_clock_marked.py
+    python3 analysis/tools/patch_big_temp.py
 
 These commands create local files and check their bytes; they do not update the boiler. The [analysis notes](analysis/README.md) explain the firmware wrapper and address mapping.
 

@@ -32,7 +32,7 @@ To make the next attempt conclusive, the **marked** clock-only images replace th
 
 ## Current file set
 
-Six firmware variants remain in the working tree:
+Eight firmware variants remain in the working tree:
 
 | Variant | Firmware SHA-256 | License SHA-256 |
 | --- | --- | --- |
@@ -42,6 +42,8 @@ Six firmware variants remain in the working tree:
 | [1.73, no clock](../update-v1.73-no-clock/) | dec5a6496a4688258a0566d9b33cdf61f9497d18912310e097b71bf91972503e | 8075e4bc145fadd645f7edfe2ec00c0b644b5a6edef3349531d5ff4cc155c3b5 |
 | [1.72, no clock, marked](../update-v1.72-no-clock-marked/) | d0b2817cfd0936340c248cabd47c58d7b0e4a52d8e96c362e4351fb60cf45ba0 | fafba0527c3953c4b6e0e5b5739ba83612f8053bcdc9466730193cd1d590b408 |
 | [1.73, no clock, marked](../update-v1.73-no-clock-marked/) | d3ef5e237884cfafbb18bd688816b0fcf8d6e8268151adc845e6306e8c574989 | 8075e4bc145fadd645f7edfe2ec00c0b644b5a6edef3349531d5ff4cc155c3b5 |
+| [1.72, no clock, big temp](../update-v1.72-no-clock-big-temp/) | 2e0fb43e0a5b1d59b50a071a8205275d114a966afd32e6018a7193660ca359c6 | fafba0527c3953c4b6e0e5b5739ba83612f8053bcdc9466730193cd1d590b408 |
+| [1.73, no clock, big temp](../update-v1.73-no-clock-big-temp/) | 3e70267fd4a9653d730d5b8cc6a8abba512a979479a19deaf3d6cf60d6509b8b | 8075e4bc145fadd645f7edfe2ec00c0b644b5a6edef3349531d5ff4cc155c3b5 |
 
 The former v2.42 package had firmware SHA-256 816adffec4f7427acdbc96a06916aac5d324ebbd8e08030205d21b79f4383185. It and the older combined motor/startup patches were removed to keep the active set clear. Git commit 66346a7 contains their previous files and analysis if a historical comparison is needed.
 

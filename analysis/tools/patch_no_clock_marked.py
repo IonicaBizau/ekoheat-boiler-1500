@@ -40,7 +40,8 @@ def need(cond, msg):
         raise SystemExit('FAIL: ' + msg)
 
 
-def build(cfg):
+def marked(cfg, marker=MARKER):
+    """Return (original image, license, patched image, allowed changed offsets)."""
     src = Path(cfg['src'])
     orig = (src / 'DTX9003.uc3').read_bytes()
     lic = (src / 'license.key').read_bytes()
@@ -58,7 +59,8 @@ def build(cfg):
 
     out = bytearray(orig)
     out[i:i + 2] = bytes.fromhex('3648')                      # MOV R8,0 -> MOV R8,100
-    out[d:d + n] = MARKER.ljust(n, b'\0')                     # same 12-byte slot, NUL padded
+    need(len(marker) <= n, 'marker longer than the date slot')
+    out[d:d + n] = marker.ljust(n, b'\0')                     # same 12-byte slot, NUL padded
     struct.pack_into('>I', out, 21, zlib.crc32(out[WRAPPER:]))
 
     # Independent post-checks.
@@ -70,17 +72,27 @@ def build(cfg):
     need(struct.unpack_from('>I', out, 21)[0] == zlib.crc32(out[WRAPPER:]), 'output CRC32')
     need(out[d - 16:d] == orig[d - 16:d] and out[d + n:d + n + 4] == orig[d + n:d + n + 4],
          'neighbouring strings changed')
+    return orig, lic, out, allowed
 
-    dest = Path('update-v{}-no-clock-marked'.format(cfg['name']))
+
+def write_pair(dest, image, lic):
+    dest = Path(dest)
     if dest.exists():
         need(dest.is_dir() and not dest.is_symlink(), str(dest) + ' is not a directory')
         need({p.name for p in dest.iterdir()} <= {'DTX9003.uc3', 'license.key'},
              str(dest) + ' has unexpected entries')
     dest.mkdir(exist_ok=True)
-    (dest / 'DTX9003.uc3').write_bytes(bytes(out))
+    (dest / 'DTX9003.uc3').write_bytes(bytes(image))
     (dest / 'license.key').write_bytes(lic)
+
+
+def build(cfg):
+    orig, lic, out, _ = marked(cfg)
+    dest = Path('update-v{}-no-clock-marked'.format(cfg['name']))
+    write_pair(dest, out, lic)
+    changed = sum(a != b for a, b in zip(orig, out))
     print('{}: {} sha256={} crc32={:08X} changed={} Info="v{}  {}"'.format(
-        cfg['name'], dest, sha(out), zlib.crc32(out[WRAPPER:]), len(changed),
+        cfg['name'], dest, sha(out), zlib.crc32(out[WRAPPER:]), changed,
         cfg['name'], MARKER.decode()))
 
 
